@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>iOS QA Report</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            min-height: 100vh
+        }
+
+        .app {
+            padding: 20px;
+            max-width: 1440px;
+            margin: 0 auto
+        }
+
+        .signoff-bar {
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px 18px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 6px rgba(0, 0, 0, .07);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 13px
+        }
+
+        .signoff-bar label {
+            font-weight: 700;
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            margin-right: 4px
+        }
+
+        .signoff-bar input {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 13px;
+            font-family: inherit;
+            color: #1e293b;
+            background: #f8fafc;
+            min-width: 160px
+        }
+
+        .signoff-bar input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #fff
+        }
+
+        .signoff-divider {
+            width: 1px;
+            height: 24px;
+            background: #e2e8f0
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .brand-icon {
+            font-size: 28px
+        }
+
+        .brand h1 {
+            font-size: 20px;
+            font-weight: 800
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 1px
+        }
+
+        .btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 8px 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: .15s
+        }
+
+        .btn-add {
+            background: #2563eb;
+            color: #fff
+        }
+
+        .btn-add:hover {
+            background: #1d4ed8
+        }
+
+        .btn-csv {
+            background: #0f172a;
+            color: #fff
+        }
+
+        .btn-csv:hover {
+            background: #334155
+        }
+
+        .btn-pdf {
+            background: #059669;
+            color: #fff
+        }
+
+        .btn-pdf:hover {
+            background: #047857
+        }
+
+        .btn-lock {
+            background: #f59e0b;
+            color: #fff
+        }
+
+        .btn-lock:hover {
+            background: #d97706
+        }
+
+        .btn-lock.locked {
+            background: #ef4444
+        }
+
+        .btn-reset {
+            background: #64748b;
+            color: #fff
+        }
+
+        .btn-reset:hover {
+            background: #475569
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            padding: 4px;
+            width: fit-content;
+            flex-wrap: wrap
+        }
+
+        .tab {
+            padding: 7px 18px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            transition: .15s;
+            border: none;
+            background: transparent
+        }
+
+        .tab.active {
+            background: #fff;
+            color: #1e293b;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .1)
+        }
+
+        .lock-banner {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #dc2626;
+            margin-bottom: 10px;
+            display: none;
+            align-items: center;
+            gap: 8px
+        }
+
+        .lock-banner.show {
+            display: flex
+        }
+
+        .save-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #065f46;
+            color: #fff;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .18);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity .3s, transform .3s;
+            z-index: 999;
+            pointer-events: none
+        }
+
+        .save-toast.show {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        .stats {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap
+        }
+
+        .stat {
+            border-radius: 8px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .wrap {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .08);
+            background: #fff;
+            position: relative
+        }
+
+        .wrap.locked-overlay::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(241, 245, 249, .55);
+            border-radius: 10px;
+            pointer-events: none;
+            z-index: 5
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%
+        }
+
+        thead tr {
+            background: linear-gradient(90deg, #1e3a5f, #2563eb);
+            position: sticky;
+            top: 0;
+            z-index: 10
+        }
+
+        th {
+            padding: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 12px;
+            text-align: left;
+            white-space: nowrap
+        }
+
+        th.num {
+            text-align: center;
+            min-width: 44px
+        }
+
+        td {
+            padding: 6px 8px;
+            vertical-align: top;
+            font-size: 12px;
+            border-bottom: 1px solid #e2e8f0
+        }
+
+        tr:nth-child(even) td {
+            background: #f8fafc
+        }
+
+        tr:hover td {
+            background: #eff6ff !important
+        }
+
+        td.editing {
+            outline: 2px solid #2563eb;
+            background: #eff6ff !important
+        }
+
+        td.num-cell {
+            text-align: center;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 11px
+        }
+
+        .badge {
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-block
+        }
+
+        .sev-Critical {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .sev-High {
+            background: #fef3c7;
+            color: #92400e
+        }
+
+        .sev-Medium {
+            background: #dbeafe;
+            color: #1e40af
+        }
+
+        .sev-Low {
+            background: #dcfce7;
+            color: #166534
+        }
+
+        .pri-P1 {
+            background: #fecaca;
+            color: #991b1b
+        }
+
+        .pri-P2 {
+            background: #fed7aa;
+            color: #92400e
+        }
+
+        .pri-P3 {
+            background: #bfdbfe;
+            color: #1e40af
+        }
+
+        .pri-P4 {
+            background: #d1fae5;
+            color: #065f46
+        }
+
+        .sta-New {
+            background: #e0e7ff;
+            color: #3730a3
+        }
+
+        .sta-InProgress {
+            background: #fef9c3;
+            color: #713f12
+        }
+
+        .sta-Fixed {
+            background: #d1fae5;
+            color: #065f46
+        }
+
+        .sta-Closed {
+            background: #f1f5f9;
+            color: #475569
+        }
+
+        .sta-WontFix {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .type-Functional {
+            background: #ede9fe;
+            color: #5b21b6
+        }
+
+        .type-UIUX {
+            background: #fce7f3;
+            color: #9d174d
+        }
+
+        .type-Performance {
+            background: #e0f2fe;
+            color: #0369a1
+        }
+
+        .type-Security {
+            background: #fef3c7;
+            color: #92400e
+        }
+
+        .type-CrashStability {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .src-NewFeature {
+            background: #d1fae5;
+            color: #065f46
+        }
+
+        .src-Regression {
+            background: #fee2e2;
+            color: #991b1b
+        }
+
+        .cell-inner {
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 18px
+        }
+
+        input.edit,
+        select.edit,
+        textarea.edit {
+            width: 100%;
+            font-size: 12px;
+            font-family: inherit;
+            border: none;
+            background: transparent;
+            outline: none;
+            resize: vertical;
+            min-height: 32px;
+            padding: 0
+        }
+
+        .footer {
+            margin-top: 10px;
+            font-size: 11px;
+            color: #94a3b8;
+            text-align: center
+        }
+
+        .ss-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            min-width: 90px
+        }
+
+        .ss-thumb {
+            width: 72px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: .15s;
+            display: block
+        }
+
+        .ss-thumb:hover {
+            border-color: #2563eb;
+            transform: scale(1.05)
+        }
+
+        .ss-btn {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: #f1f5f9;
+            border: 1.5px dashed #cbd5e1;
+            color: #64748b;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: .15s;
+            font-family: inherit;
+            font-weight: 600
+        }
+
+        .ss-btn:hover {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #2563eb
+        }
+
+        .ss-clear {
+            font-size: 10px;
+            color: #ef4444;
+            cursor: pointer;
+            text-decoration: none
+        }
+
+        .ss-clear:hover {
+            text-decoration: underline
+        }
+
+        .ss-file-inp {
+            display: none
+        }
+
+        .ss-placeholder {
+            width: 72px;
+            height: 52px;
+            border-radius: 6px;
+            border: 2px dashed #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #cbd5e1;
+            font-size: 20px;
+            background: #f8fafc
+        }
+
+        .ss-mode-toggle {
+            display: flex;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1.5px solid #e2e8f0;
+            margin-bottom: 4px
+        }
+
+        .ss-mode-btn {
+            font-size: 10px;
+            padding: 2px 7px;
+            border: none;
+            background: #f8fafc;
+            color: #64748b;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            transition: .15s
+        }
+
+        .ss-mode-btn.active {
+            background: #2563eb;
+            color: #fff
+        }
+
+        .ss-url-inp {
+            width: 100%;
+            font-size: 10px;
+            padding: 3px 6px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 5px;
+            font-family: inherit;
+            color: #1e293b;
+            background: #f8fafc;
+            outline: none
+        }
+
+        .ss-url-inp:focus {
+            border-color: #2563eb;
+            background: #fff
+        }
+
+        .media-link-img {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #059669;
+            text-decoration: none;
+            background: #d1fae5;
+            border-radius: 5px;
+            padding: 3px 8px
+        }
+
+        .media-link-vid {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #2563eb;
+            text-decoration: none;
+            background: #eff6ff;
+            border-radius: 5px;
+            padding: 3px 8px
+        }
+
+        .media-link-img:hover {
+            background: #a7f3d0
+        }
+
+        .media-link-vid:hover {
+            background: #dbeafe
+        }
+
+        .ss-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .75);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .ss-modal-overlay.open {
+            display: flex
+        }
+
+        .ss-modal-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            max-width: 90vw;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 16px 64px rgba(0, 0, 0, .4)
+        }
+
+        .ss-modal-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px
+        }
+
+        .ss-modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e293b
+        }
+
+        .ss-modal-close {
+            font-size: 20px;
+            cursor: pointer;
+            color: #64748b;
+            background: none;
+            border: none;
+            line-height: 1;
+            padding: 2px 6px;
+            border-radius: 6px
+        }
+
+        .ss-modal-close:hover {
+            background: #fee2e2;
+            color: #ef4444
+        }
+
+        .ss-modal-img {
+            max-width: 100%;
+            max-height: 65vh;
+            border-radius: 8px;
+            object-fit: contain;
+            display: block
+        }
+
+        .ss-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px
+        }
+
+        .btn-dl {
+            background: #2563eb;
+            color: #fff;
+            border-radius: 8px;
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block
+        }
+
+        .btn-dl:hover {
+            background: #1d4ed8
+        }
+
+        .gonogo-banner {
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        .gonogo-banner.go {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border: 2px solid #10b981
+        }
+
+        .gonogo-banner.nogo {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border: 2px solid #ef4444
+        }
+
+        .gonogo-left {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .gonogo-icon {
+            font-size: 36px;
+            line-height: 1
+        }
+
+        .gonogo-title {
+            font-size: 20px;
+            font-weight: 900
+        }
+
+        .gonogo-banner.go .gonogo-title {
+            color: #065f46
+        }
+
+        .gonogo-banner.nogo .gonogo-title {
+            color: #991b1b
+        }
+
+        .gonogo-desc {
+            font-size: 13px;
+            margin-top: 3px
+        }
+
+        .gonogo-banner.go .gonogo-desc {
+            color: #047857
+        }
+
+        .gonogo-banner.nogo .gonogo-desc {
+            color: #b91c1c
+        }
+
+        .gonogo-rules {
+            font-size: 11px;
+            color: #64748b;
+            text-align: right
+        }
+
+        .health-banner {
+            border-radius: 12px;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: #fff
+        }
+
+        .health-banner.green {
+            background: linear-gradient(135deg, #059669, #10b981)
+        }
+
+        .health-banner.amber {
+            background: linear-gradient(135deg, #d97706, #f59e0b)
+        }
+
+        .health-banner.red {
+            background: linear-gradient(135deg, #dc2626, #ef4444)
+        }
+
+        .health-left h2 {
+            font-size: 22px;
+            font-weight: 800
+        }
+
+        .health-left p {
+            font-size: 13px;
+            opacity: .9;
+            margin-top: 4px;
+            max-width: 500px
+        }
+
+        .health-score {
+            text-align: center
+        }
+
+        .health-score .score {
+            font-size: 48px;
+            font-weight: 900;
+            line-height: 1
+        }
+
+        .health-score .score-label {
+            font-size: 12px;
+            opacity: .85;
+            margin-top: 2px
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px
+        }
+
+        .kpi {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+            border-top: 4px solid #2563eb;
+            position: relative;
+            overflow: hidden
+        }
+
+        .kpi::after {
+            content: attr(data-icon);
+            position: absolute;
+            right: 12px;
+            top: 10px;
+            font-size: 28px;
+            opacity: .12
+        }
+
+        .kpi.red {
+            border-color: #ef4444
+        }
+
+        .kpi.amber {
+            border-color: #f59e0b
+        }
+
+        .kpi.green {
+            border-color: #10b981
+        }
+
+        .kpi.purple {
+            border-color: #7c3aed
+        }
+
+        .kpi.blue {
+            border-color: #2563eb
+        }
+
+        .kpi-val {
+            font-size: 30px;
+            font-weight: 900;
+            line-height: 1
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .4px
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px
+        }
+
+        .chart-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .07)
+        }
+
+        .chart-card h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #1e293b
+        }
+
+        .chart-card .ch-sub {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 14px
+        }
+
+        .chart-card canvas {
+            max-height: 220px
+        }
+
+        .full-width {
+            grid-column: 1/-1
+        }
+
+        .risk-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+            margin-bottom: 20px
+        }
+
+        .risk-section h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 14px
+        }
+
+        .risk-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+
+        .risk-table th {
+            background: #f8fafc;
+            padding: 8px 12px;
+            text-align: left;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            color: #64748b;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap
+        }
+
+        .risk-table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 12px
+        }
+
+        .risk-table tr:last-child td {
+            border-bottom: none
+        }
+
+        .risk-bar-wrap {
+            background: #f1f5f9;
+            border-radius: 99px;
+            height: 6px;
+            width: 100%;
+            margin-top: 4px
+        }
+
+        .risk-bar {
+            height: 6px;
+            border-radius: 99px;
+            transition: .3s
+        }
+
+        .test-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px
+        }
+
+        .test-kpi {
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center
+        }
+
+        .test-kpi.total {
+            background: #e0e7ff
+        }
+
+        .test-kpi.pass {
+            background: #d1fae5
+        }
+
+        .test-kpi.fail {
+            background: #fee2e2
+        }
+
+        .test-kpi.block {
+            background: #fef3c7
+        }
+
+        .test-kpi.unt {
+            background: #f1f5f9
+        }
+
+        .test-kpi .tv {
+            font-size: 26px;
+            font-weight: 800
+        }
+
+        .test-kpi .tl {
+            font-size: 11px;
+            font-weight: 600;
+            margin-top: 3px;
+            color: #475569;
+            text-transform: uppercase
+        }
+
+        .pass-bar-wrap {
+            background: #f1f5f9;
+            border-radius: 99px;
+            height: 10px;
+            overflow: hidden;
+            margin-bottom: 6px
+        }
+
+        .pass-bar {
+            height: 10px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #10b981, #059669);
+            transition: .5s
+        }
+
+        .pass-label {
+            font-size: 12px;
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 20px
+        }
+
+        .tc-sel {
+            padding: 3px 6px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1.5px solid #e2e8f0;
+            cursor: pointer;
+            background: #fff;
+            font-family: inherit
+        }
+
+        .tc-sel:focus {
+            outline: none;
+            border-color: #2563eb
+        }
+
+        .coverage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 4px
+        }
+
+        .cov-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 12px 16px;
+            border-left: 4px solid #2563eb
+        }
+
+        .cov-card.danger {
+            border-color: #ef4444;
+            background: #fff5f5
+        }
+
+        .cov-card.warn {
+            border-color: #f59e0b;
+            background: #fffbeb
+        }
+
+        .cov-card.ok {
+            border-color: #10b981;
+            background: #f0fdf4
+        }
+
+        .cov-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px
+        }
+
+        .cov-bar-wrap {
+            background: #e2e8f0;
+            border-radius: 99px;
+            height: 6px;
+            margin-bottom: 4px
+        }
+
+        .cov-meta {
+            font-size: 11px;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between
+        }
+
+        .feat-manager {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+            margin-bottom: 16px
+        }
+
+        .feat-manager-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px
+        }
+
+        .feat-manager-header h4 {
+            font-size: 13px;
+            font-weight: 700
+        }
+
+        .feat-manager-header span {
+            font-size: 12px;
+            color: #94a3b8
+        }
+
+        .feat-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+        .feat-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            cursor: pointer;
+            transition: .15s
+        }
+
+        .feat-tag:hover {
+            border-color: #2563eb;
+            background: #eff6ff
+        }
+
+        .feat-tag.active-edit {
+            border-color: #2563eb;
+            background: #eff6ff
+        }
+
+        .feat-tag-del {
+            color: #94a3b8;
+            font-size: 15px;
+            line-height: 1;
+            font-weight: 400;
+            cursor: pointer
+        }
+
+        .feat-tag-del:hover {
+            color: #ef4444
+        }
+
+        .feat-tag input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            color: #1e293b;
+            width: 90px
+        }
+
+        .feat-add-row {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .feat-add-input {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            color: #1e293b;
+            background: #f8fafc;
+            min-width: 160px
+        }
+
+        .feat-add-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #fff
+        }
+
+        .btn-feat-add {
+            background: #2563eb;
+            color: #fff;
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer
+        }
+
+        .btn-feat-add:hover {
+            background: #1d4ed8
+        }
+
+        @media print {
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important
+            }
+
+            .btns,
+            .tabs,
+            .lock-banner,
+            .stats,
+            .footer,
+            #viewTable,
+            #viewCases,
+            #tcAddBar,
+            .signoff-bar,
+            .feat-manager,
+            .save-toast {
+                display: none !important
+            }
+
+            .app {
+                padding: 8px
+            }
+
+            body {
+                background: #fff
+            }
+
+            .health-banner,
+            .kpi,
+            .chart-card,
+            .risk-section,
+            .gonogo-banner {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important
+            }
+
+            #viewDash,
+            #viewTests {
+                display: block !important
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr 1fr !important
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(6, 1fr) !important
+            }
+
+            .print-header {
+                display: block !important
+            }
+
+            .print-page-break {
+                page-break-before: always;
+                padding-top: 16px;
+                display: block
+            }
+
+            .signoff-print {
+                display: flex !important
+            }
+
+            .chart-card canvas {
+                max-height: 180px !important
+            }
+        }
+
+        .print-header {
+            display: none;
+            margin-bottom: 16px
+        }
+
+        .print-header h2 {
+            font-size: 18px;
+            font-weight: 800
+        }
+
+        .print-header p {
+            font-size: 12px;
+            color: #64748b
+        }
+
+        .print-page-break {
+            display: none
+        }
+
+        .signoff-print {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            gap: 20px;
+            flex-wrap: wrap
+        }
+
+        .signoff-print span {
+            color: #475569
+        }
+
+        .signoff-print strong {
+            color: #1e293b
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .4);
+            z-index: 100;
+            align-items: center;
+            justify-content: center
+        }
+
+        .modal-overlay.open {
+            display: flex
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .18)
+        }
+
+        .modal h2 {
+            font-size: 16px;
+            margin-bottom: 8px
+        }
+
+        .modal p {
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 16px
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end
+        }
+
+        .btn-cancel {
+            background: #e2e8f0;
+            color: #1e293b
+        }
+
+        .btn-confirm {
+            background: #ef4444;
+            color: #fff
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <div class="signoff-bar">
+            <div><label>Prepared by</label><span
+                    style="font-size:13px;font-weight:700;color:#1e293b;padding:4px 2px">Salah Elsayed</span></div>
+            <div class="signoff-divider"></div>
+            <div><label>App / Project</label><input id="soProject" value="MyApp iOS v2.3.1" /></div>
+            <div class="signoff-divider"></div>
+            <div><label>Report Date</label><input id="soDate" type="date" /></div>
+            <div class="signoff-divider"></div>
+            <div><label>Test Run</label><input id="soRun" value="Sprint 12 – Regression" /></div>
+        </div>
+        <div class="signoff-print" id="signoffPrint"></div>
+        <div class="print-header">
+            <h2>iOS QA Report — Executive Summary</h2>
+            <p id="printDate"></p>
+        </div>
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-icon">🐞</div>
+                <div>
+                    <h1>iOS QA Report</h1>
+                    <p>Generated: <span id="genDate"></span></p>
+                </div>
+            </div>
+            <div class="btns">
+                <button class="btn-add" id="btnAdd" style="display:none">+ Add Bug</button>
+                <button class="btn-csv" id="btnCsv">⬇ CSV</button>
+                <button class="btn-pdf" id="btnPdf">🖨 Export PDF</button>
+                <button class="btn-lock" id="btnLock">🔒 Lock</button>
+                <button class="btn-reset" id="btnReset">🗑 Reset</button>
+            </div>
+        </div>
+        <div class="tabs" id="tabBar">
+            <button class="tab active" data-tab="dash">📊 Executive Dashboard</button>
+            <button class="tab" data-tab="table">🐛 Bug Table</button>
+            <button class="tab" data-tab="tests">✅ Test Summary</button>
+            <button class="tab" data-tab="cases">🧪 Test Cases</button>
+        </div>
+        <div class="lock-banner" id="lockBanner">🔒 This report is locked. Editing is disabled.</div>
+
+        <div id="viewDash">
+            <div id="goNoBanner" class="gonogo-banner go">
+                <div class="gonogo-left">
+                    <div class="gonogo-icon" id="goNoIcon">✅</div>
+                    <div>
+                        <div class="gonogo-title" id="goNoTitle">GO — Ready for Release</div>
+                        <div class="gonogo-desc" id="goNoDesc">All release conditions met.</div>
+                    </div>
+                </div>
+                <div class="gonogo-rules">Rule: No-Go if Critical open bug exists<br>or Test Pass Rate &lt; 85%</div>
+            </div>
+            <div id="healthBanner" class="health-banner green">
+                <div class="health-left">
+                    <h2 id="healthTitle">Quality Status</h2>
+                    <p id="healthDesc">Loading…</p>
+                </div>
+                <div class="health-score">
+                    <div class="score" id="healthScore">–</div>
+                    <div class="score-label">Health Score</div>
+                </div>
+            </div>
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Risk by Severity</h3>
+                    <div class="ch-sub">Open bugs by severity level</div><canvas id="cSev"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Bug Type Classification</h3>
+                    <div class="ch-sub">Category breakdown of all bugs</div><canvas id="cType"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Bug Status Breakdown</h3>
+                    <div class="ch-sub">Current resolution state</div><canvas id="cSta"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Resolution Rate</h3>
+                    <div class="ch-sub">Fixed & closed vs open</div><canvas id="cRes"></canvas>
+                </div>
+                <div class="chart-card full-width">
+                    <h3>Bug Trend Over Time</h3>
+                    <div class="ch-sub">Reported bugs by date</div><canvas id="cTime" style="max-height:180px"></canvas>
+                </div>
+            </div>
+            <div class="risk-section">
+                <h3>🔴 Critical & High Risk Bugs Requiring Attention</h3>
+                <div style="overflow-x:auto">
+                    <table class="risk-table" style="min-width:820px">
+                        <thead>
+                            <tr>
+                                <th style="width:85px">Bug ID</th>
+                                <th>Title</th>
+                                <th style="width:125px">Type</th>
+                                <th style="width:110px">Source</th>
+                                <th style="width:95px">Severity</th>
+                                <th style="width:115px">Status</th>
+                                <th style="width:155px">Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody id="riskTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewTable" style="display:none">
+            <div class="stats" id="stats"></div>
+            <div class="wrap" id="tableWrap">
+                <table style="min-width:2200px">
+                    <thead>
+                        <tr>
+                            <th class="num">#</th>
+                            <th>Bug ID</th>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Description</th>
+                            <th>Steps to Reproduce</th>
+                            <th>Expected</th>
+                            <th>Actual</th>
+                            <th>Severity</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>iOS Ver</th>
+                            <th>Device</th>
+                            <th>App Ver</th>
+                            <th>Reporter</th>
+                            <th>Assigned To</th>
+                            <th>Date Reported</th>
+                            <th>Date Fixed</th>
+                            <th>Screenshot / Video</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody"></tbody>
+                </table>
+            </div>
+            <div class="footer" id="footer"></div>
+        </div>
+
+        <div id="viewTests" style="display:none">
+            <div class="risk-section">
+                <h3>✅ Test Execution Summary <span style="font-size:12px;color:#94a3b8;font-weight:400">—
+                        auto-calculated from Test Cases</span></h3>
+                <div class="test-kpi-grid" id="testKpis"></div>
+                <div class="pass-bar-wrap">
+                    <div class="pass-bar" id="passBar"></div>
+                </div>
+                <div class="pass-label" id="passLabel"></div>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Test Results Breakdown</h3>
+                    <div class="ch-sub">Pass / Fail / Blocked / Untested</div><canvas id="cTest"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Results by Severity</h3>
+                    <div class="ch-sub">How each severity area is performing</div><canvas id="cTestSev"></canvas>
+                </div>
+            </div>
+            <div class="risk-section">
+                <h3>🗂 Test Coverage by Feature / Module</h3>
+                <div class="feat-manager">
+                    <div class="feat-manager-header">
+                        <h4>⚙️ Manage Features / Modules</h4><span>Click a tag to rename · ✕ to remove</span>
+                    </div>
+                    <div class="feat-tags" id="featTags"></div>
+                    <div class="feat-add-row"><input class="feat-add-input" id="featAddInput"
+                            placeholder="New feature name…" /><button class="btn-feat-add" id="btnFeatAdd">+
+                            Add</button></div>
+                </div>
+                <div class="coverage-grid" id="coverageGrid"></div>
+            </div>
+            <div class="risk-section">
+                <h3>📋 Open Bug Risk — Linked to Test Results</h3>
+                <div style="overflow-x:auto">
+                    <table class="risk-table" style="min-width:680px">
+                        <thead>
+                            <tr>
+                                <th style="width:85px">Bug ID</th>
+                                <th>Title</th>
+                                <th style="width:125px">Type</th>
+                                <th style="width:95px">Severity</th>
+                                <th style="width:115px">Status</th>
+                                <th style="width:100px">Risk Level</th>
+                                <th style="width:150px">Risk Weight</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testRiskBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="viewCases" style="display:none">
+            <div id="tcAddBar" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="btn-add" id="btnTcAdd" style="display:inline-flex">+ Add Test Case</button>
+                <span style="font-size:12px;color:#64748b">Status changes feed the Test Summary automatically.</span>
+            </div>
+            <div class="wrap" id="tcWrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="num" style="min-width:44px">#</th>
+                            <th style="min-width:65px">TC ID</th>
+                            <th style="min-width:220px">Title</th>
+                            <th style="min-width:130px">Feature</th>
+                            <th style="min-width:115px">Status</th>
+                            <th style="min-width:100px">Severity</th>
+                            <th style="min-width:200px">Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tcBody"></tbody>
+                </table>
+            </div>
+            <div class="footer" id="tcFooter"></div>
+        </div>
+    </div>
+
+    <div class="save-toast" id="saveToast">✅ Saved</div>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <h2>Delete Entry?</h2>
+            <p>Are you sure? This cannot be undone.</p>
+            <div class="modal-btns"><button id="btnModalCancel" class="btn-cancel">Cancel</button><button
+                    id="btnModalConfirm" class="btn-confirm">Delete</button></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="resetModal">
+        <div class="modal">
+            <h2>Reset All Data?</h2>
+            <p>Clears everything and restores sample data. Cannot be undone.</p>
+            <div class="modal-btns"><button id="btnResetCancel" class="btn-cancel">Cancel</button><button
+                    id="btnResetConfirm" class="btn-confirm">Reset</button></div>
+        </div>
+    </div>
+    <div class="ss-modal-overlay" id="ssModal">
+        <div class="ss-modal-box">
+            <div class="ss-modal-top">
+                <div class="ss-modal-title" id="ssModalTitle">Screenshot</div><button class="ss-modal-close"
+                    id="ssModalClose">✕</button>
+            </div>
+            <img class="ss-modal-img" id="ssModalImg" src="" alt="Screenshot" />
+            <div class="ss-modal-footer"><a class="btn-dl" id="ssModalDl" download="screenshot.png">⬇ Download</a></div>
+        </div>
+    </div>
+
+    <script>
+        // ─── Constants ───────────────────────────────────────────────────────────────
+        const LS_KEY = 'iosqa_v3';
+        const BUG_TYPES = ["Functional", "UI/UX", "Performance", "Security", "Crash / Stability"];
+        const BUG_SOURCES = ["New Feature", "Regression"];
+        const SEV_OPTS = ["Critical", "High", "Medium", "Low"];
+        const PRI_OPTS = ["P1", "P2", "P3", "P4"];
+        const STA_OPTS = ["New", "In Progress", "Fixed", "Closed", "Won't Fix"];
+        const TC_STA_OPTS = ["Untested", "Passed", "Failed", "Blocked"];
+        const TYPE_COLORS = { "Functional": "#8b5cf6", "UI/UX": "#ec4899", "Performance": "#0ea5e9", "Security": "#f59e0b", "Crash / Stability": "#ef4444" };
+        const TYPE_CSS = { "Functional": "type-Functional", "UI/UX": "type-UIUX", "Performance": "type-Performance", "Security": "type-Security", "Crash / Stability": "type-CrashStability" };
+        const SRC_CSS = { "New Feature": "src-NewFeature", "Regression": "src-Regression" };
+        const BCOLS = [
+            { k: "bugId", w: 85 }, { k: "title", w: 160 }, { k: "type", w: 125, opts: BUG_TYPES }, { k: "source", w: 115, opts: BUG_SOURCES },
+            { k: "desc", w: 200 }, { k: "steps", w: 190 }, { k: "expected", w: 160 }, { k: "actual", w: 160 },
+            { k: "severity", w: 95, opts: SEV_OPTS }, { k: "priority", w: 75, opts: PRI_OPTS }, { k: "status", w: 105, opts: STA_OPTS },
+            { k: "ios", w: 88 }, { k: "device", w: 128 }, { k: "appVer", w: 88 }, { k: "reporter", w: 108 }, { k: "assigned", w: 108 },
+            { k: "dateRep", w: 108 }, { k: "dateFix", w: 98 }, { k: "_media", w: 155 }, { k: "notes", w: 160 }
+        ];
+
+        // ─── Default data ─────────────────────────────────────────────────────────────
+        const DEF_BUGS = [
+            { bugId: "BUG-001", title: "App crashes on login", type: "Crash / Stability", source: "Regression", desc: "App crashes after tapping Login with valid credentials.", steps: "1. Open app\n2. Enter valid credentials\n3. Tap Login", expected: "Navigate to home.", actual: "App crashes.", severity: "Critical", priority: "P1", status: "In Progress", ios: "17.4", device: "iPhone 15 Pro", appVer: "2.3.1", reporter: "Sara Ahmed", assigned: "John Kim", dateRep: "2026-02-10", dateFix: "", mMode: "image", mUrl: "", notes: "Consistent on iOS 17.4." },
+            { bugId: "BUG-002", title: "Profile photo not uploading", type: "Functional", source: "New Feature", desc: "Photo upload fails silently from gallery.", steps: "1. Go to Profile\n2. Tap Change Photo\n3. Select HEIC\n4. Tap Save", expected: "Photo updated.", actual: "Reverts to default.", severity: "High", priority: "P2", status: "New", ios: "17.3.1", device: "iPhone 14", appVer: "2.3.1", reporter: "Liam Torres", assigned: "Priya Nair", dateRep: "2026-02-14", dateFix: "", mMode: "image", mUrl: "", notes: "HEIC only." },
+            { bugId: "BUG-003", title: "Dark mode text unreadable", type: "UI/UX", source: "Regression", desc: "Text white-on-white in Settings dark mode.", steps: "1. Enable Dark Mode\n2. Open app\n3. Go to Settings", expected: "Text visible.", actual: "Text invisible.", severity: "Medium", priority: "P2", status: "Fixed", ios: "17.2", device: "iPad Pro 12.9\"", appVer: "2.3.0", reporter: "Mei Lin", assigned: "Carlos Ruiz", dateRep: "2026-01-28", dateFix: "2026-02-05", mMode: "image", mUrl: "", notes: "Fixed in 2.3.1." },
+            { bugId: "BUG-004", title: "Push notifications not received", type: "Functional", source: "Regression", desc: "No push notifications for new messages.", steps: "1. Enable notifications\n2. Send message\n3. Wait 60s", expected: "Notification on lock screen.", actual: "No notification.", severity: "High", priority: "P1", status: "In Progress", ios: "17.4", device: "iPhone 13 Mini", appVer: "2.3.1", reporter: "David Osei", assigned: "John Kim", dateRep: "2026-02-18", dateFix: "", mMode: "image", mUrl: "", notes: "APNs token refresh issue." },
+            { bugId: "BUG-005", title: "Incorrect date format in search", type: "UI/UX", source: "New Feature", desc: "MM/DD/YYYY shown for UK region.", steps: "1. Set region to UK\n2. Search\n3. View results", expected: "DD/MM/YYYY.", actual: "MM/DD/YYYY.", severity: "Low", priority: "P3", status: "New", ios: "17.1", device: "iPhone SE (3rd gen)", appVer: "2.3.1", reporter: "Amira Hassan", assigned: "Priya Nair", dateRep: "2026-02-20", dateFix: "", mMode: "image", mUrl: "", notes: "Locale detection bypassed." }
+        ];
+        const DEF_TCS = [
+            { tcId: "TC-001", title: "Login with valid credentials", feature: "Login", status: "Passed", severity: "Critical", notes: "Verified on iPhone 15 Pro iOS 17.4" },
+            { tcId: "TC-002", title: "Login with invalid credentials shows error", feature: "Login", status: "Passed", severity: "High", notes: "Error message displays correctly" },
+            { tcId: "TC-003", title: "Profile photo upload — HEIC format", feature: "Profile", status: "Failed", severity: "High", notes: "Linked to BUG-002" },
+            { tcId: "TC-004", title: "Profile photo upload — PNG format", feature: "Profile", status: "Passed", severity: "Medium", notes: "Works as expected" },
+            { tcId: "TC-005", title: "Dark mode Settings readability", feature: "Settings", status: "Passed", severity: "Medium", notes: "Fixed in 2.3.1" },
+            { tcId: "TC-006", title: "Push notification delivery", feature: "Notifications", status: "Failed", severity: "High", notes: "Linked to BUG-004" },
+            { tcId: "TC-007", title: "Search date format — UK region", feature: "Search", status: "Untested", severity: "Low", notes: "Pending device availability" },
+            { tcId: "TC-008", title: "App launch under 2 seconds", feature: "Other", status: "Passed", severity: "Medium", notes: "All tested devices pass" },
+            { tcId: "TC-009", title: "Logout clears session data", feature: "Login", status: "Passed", severity: "High", notes: "" },
+            { tcId: "TC-010", title: "Offline mode graceful degradation", feature: "Other", status: "Blocked", severity: "Medium", notes: "Network env issue" }
+        ];
+        const DEF_FEATS = ["Login", "Profile", "Notifications", "Search", "Settings", "Payments", "Onboarding", "Other"];
+
+        // ─── State ────────────────────────────────────────────────────────────────────
+        let bugs, testCases, FEATURES;
+        let editingBug = null, editingTC = null, editingFeatIdx = null;
+        let deleteTarget = null, deleteType = null, locked = false, activeTab = "dash";
+        let charts = {}, testChart = null, testSevChart = null;
+        let toastTimer = null, saveTimer = null;
+
+        // ─── Persistence ──────────────────────────────────────────────────────────────
+        function persist() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => {
+                try {
+                    localStorage.setItem(LS_KEY, JSON.stringify({
+                        bugs, testCases, FEATURES,
+                        signoff: {
+                            project: document.getElementById('soProject').value,
+                            date: document.getElementById('soDate').value,
+                            run: document.getElementById('soRun').value
+                        }
+                    }));
+                    showToast();
+                } catch (e) { console.warn('localStorage save failed', e); }
+            }, 400);
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(LS_KEY);
+                if (raw) {
+                    const d = JSON.parse(raw);
+                    bugs = (d.bugs || []).map(b => ({ mMode: 'image', mUrl: '', ...b }));
+                    testCases = d.testCases || DEF_TCS.map(t => ({ ...t }));
+                    FEATURES = d.FEATURES || [...DEF_FEATS];
+                    if (d.signoff) {
+                        if (d.signoff.project) document.getElementById('soProject').value = d.signoff.project;
+                        if (d.signoff.date) document.getElementById('soDate').value = d.signoff.date;
+                        if (d.signoff.run) document.getElementById('soRun').value = d.signoff.run;
+                    }
+                    return;
+                }
+            } catch (e) { }
+            // first load — use defaults
+            bugs = DEF_BUGS.map(b => ({ ...b }));
+            testCases = DEF_TCS.map(t => ({ ...t }));
+            FEATURES = [...DEF_FEATS];
+        }
+
+        function showToast() {
+            const t = document.getElementById('saveToast');
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+        }
+
+        // ─── Init ─────────────────────────────────────────────────────────────────────
+        document.getElementById('genDate').textContent = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        document.getElementById('printDate').textContent = 'Report generated: ' + new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+        document.getElementById('soDate').value = new Date().toISOString().slice(0, 10);
+
+        loadState();
+
+        ['soProject', 'soDate', 'soRun'].forEach(id => {
+            document.getElementById(id).addEventListener('input', persist);
+        });
+
+        // ─── Media cell ───────────────────────────────────────────────────────────────
+        function openLightbox(idx) {
+            const b = bugs[idx]; if (!b.mUrl || b.mMode === 'video') return;
+            document.getElementById('ssModalTitle').textContent = (b.bugId || 'Bug ' + (idx + 1)) + ' — Screenshot';
+            document.getElementById('ssModalImg').src = b.mUrl;
+            document.getElementById('ssModalDl').href = b.mUrl;
+            document.getElementById('ssModalDl').download = (b.bugId || 'screenshot') + '.png';
+            document.getElementById('ssModal').classList.add('open');
+        }
+        function closeLightbox() { document.getElementById('ssModal').classList.remove('open'); }
+
+        function setMMode(idx, mode) { bugs[idx].mMode = mode; persist(); renderBugTable(); }
+        function clearMedia(idx) { bugs[idx].mUrl = ''; persist(); renderBugTable(); }
+        function triggerUpload(idx) { if (!locked) document.getElementById('_fu' + idx)?.click(); }
+        function handleUpload(e, idx) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = ev => { bugs[idx].mUrl = ev.target.result; bugs[idx].mMode = 'image'; persist(); renderBugTable(); };
+            r.readAsDataURL(f);
+        }
+        function saveMediaUrl(idx) {
+            const el = document.getElementById('_mu' + idx); if (!el) return;
+            bugs[idx].mUrl = el.value.trim(); persist(); renderBugTable();
+        }
+
+        function renderMediaCell(r) {
+            const b = bugs[r], mode = b.mMode || 'image', url = b.mUrl || '';
+            const fileInp = `<input type="file" accept="image/*" id="_fu${r}" class="ss-file-inp" onchange="handleUpload(event,${r})">`;
+            const toggle = locked ? '' :
+                `<div class="ss-mode-toggle">
+            <button class="ss-mode-btn${mode === 'image' ? ' active' : ''}" onclick="setMMode(${r},'image')">📷 Image</button>
+            <button class="ss-mode-btn${mode === 'video' ? ' active' : ''}" onclick="setMMode(${r},'video')">🎬 Video</button>
+         </div>`;
+
+            let body = '';
+            if (mode === 'video') {
+                if (url) {
+                    body = `<a class="media-link-vid" href="${url}" target="_blank">▶ Watch Video</a>
+                  ${locked ? '' : ` <a class="ss-clear" onclick="clearMedia(${r})">✕ Remove</a>`}`;
+                } else if (!locked) {
+                    body = `<input class="ss-url-inp" id="_mu${r}" placeholder="Paste video URL…"
+                    onblur="saveMediaUrl(${r})" onkeydown="if(event.key==='Enter')saveMediaUrl(${r})">`;
+                } else { body = `<span style="font-size:10px;color:#cbd5e1">No link</span>`; }
+            } else {
+                if (url) {
+                    const isB64 = url.startsWith('data:');
+                    if (isB64) {
+                        body = `<img class="ss-thumb" src="${url}" title="Click to enlarge" onclick="openLightbox(${r})">
+                      ${locked ? '' : ` <button class="ss-btn" onclick="triggerUpload(${r})">🔄 Replace</button>
+                       <a class="ss-clear" onclick="clearMedia(${r})">✕ Remove</a>`}`;
+                    } else {
+                        body = `<a class="media-link-img" href="${url}" target="_blank">🖼 View Image</a>
+                      ${locked ? '' : ` <input class="ss-url-inp" id="_mu${r}" value="${url.replace(/"/g, '&quot;')}"
+                          onblur="saveMediaUrl(${r})" onkeydown="if(event.key==='Enter')saveMediaUrl(${r})"
+                          style="margin-top:3px" placeholder="Edit URL…">
+                       <a class="ss-clear" onclick="clearMedia(${r})">✕ Remove</a>`}`;
+                    }
+                } else if (!locked) {
+                    body = `<div class="ss-placeholder">📷</div>
+                  <button class="ss-btn" onclick="triggerUpload(${r})">⬆ Upload</button>
+                  <div style="font-size:9px;color:#94a3b8;text-align:center">— or paste URL —</div>
+                  <input class="ss-url-inp" id="_mu${r}" placeholder="https://… any image or video URL"
+                    onblur="saveMediaUrl(${r})" onkeydown="if(event.key==='Enter')saveMediaUrl(${r})">`;
+                } else {
+                    body = `<div class="ss-placeholder">📷</div><span style="font-size:10px;color:#cbd5e1">None</span>`;
+                }
+            }
+            return `<td style="min-width:155px;max-width:155px;vertical-align:middle;padding:6px 8px">${fileInp}<div class="ss-cell">${toggle}${body}</div></td>`;
+        }
+
+        // ─── Event delegation ─────────────────────────────────────────────────────────
+        document.addEventListener('click', function (e) {
+            const t = e.target;
+            if (t.classList.contains('tab') && t.dataset.tab) switchTab(t.dataset.tab);
+            if (t.id === 'btnAdd' && activeTab === 'table') addBug();
+            if (t.id === 'btnTcAdd') addTestCase();
+            if (t.id === 'btnCsv') exportCSV();
+            if (t.id === 'btnPdf') printPDF();
+            if (t.id === 'btnLock') toggleLock();
+            if (t.id === 'btnReset') document.getElementById('resetModal').classList.add('open');
+            if (t.id === 'btnResetCancel') document.getElementById('resetModal').classList.remove('open');
+            if (t.id === 'btnResetConfirm') doReset();
+            if (t.id === 'btnModalCancel' || t === document.getElementById('modal')) closeDelModal();
+            if (t.id === 'btnModalConfirm') confirmDelete();
+            if (t.id === 'ssModalClose' || t === document.getElementById('ssModal')) closeLightbox();
+            if (t.classList.contains('bug-del')) askDel(parseInt(t.dataset.idx), 'bug');
+            if (t.classList.contains('tc-del')) askDel(parseInt(t.dataset.idx), 'tc');
+            if (t.classList.contains('feat-tag-name')) startFeatEdit(parseInt(t.dataset.idx));
+            if (t.classList.contains('feat-tag-del')) { e.stopPropagation(); removeFeature(parseInt(t.dataset.idx)); }
+            if (t.id === 'btnFeatAdd') addFeature();
+            if (t.classList.contains('bug-cell') && !locked) {
+                const r = parseInt(t.dataset.r), c = parseInt(t.dataset.c);
+                if (!editingBug || editingBug.r !== r || editingBug.c !== c) { editingBug = { r, c }; renderBugTable(); }
+            }
+            if (t.classList.contains('tc-cell') && !locked) {
+                const r = parseInt(t.dataset.r), c = parseInt(t.dataset.c);
+                if (!editingTC || editingTC.r !== r || editingTC.c !== c) { editingTC = { r, c }; renderTestCases(); }
+            }
+        });
+
+        document.addEventListener('change', function (e) {
+            const t = e.target;
+            if (t.classList.contains('bug-sel')) { bugs[+t.dataset.r][t.dataset.k] = t.value; editingBug = null; renderBugTable(); persist(); }
+            if (t.classList.contains('tc-sta-sel')) { testCases[+t.dataset.r].status = t.value; renderTestCases(); persist(); }
+            if (t.classList.contains('tc-feat-sel')) { testCases[+t.dataset.r].feature = t.value; renderCoverageCards(); persist(); }
+            if (t.classList.contains('tc-sev-sel')) { testCases[+t.dataset.r].severity = t.value; editingTC = null; renderTestCases(); persist(); }
+        });
+
+        document.addEventListener('blur', function (e) {
+            const t = e.target;
+            if (t.classList.contains('bug-ta')) { bugs[+t.dataset.r][t.dataset.k] = t.value; editingBug = null; renderBugTable(); persist(); }
+            if (t.classList.contains('tc-ta')) { testCases[+t.dataset.r][t.dataset.k] = t.value; editingTC = null; renderTestCases(); persist(); }
+            if (t.classList.contains('feat-edit-inp')) saveFeatEdit(parseInt(t.dataset.idx));
+        }, true);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.target.classList.contains('feat-edit-inp')) {
+                const i = parseInt(e.target.dataset.idx);
+                if (e.key === 'Enter') saveFeatEdit(i);
+                if (e.key === 'Escape') { editingFeatIdx = null; renderFeatureTags(); }
+            }
+            if (e.target.id === 'featAddInput' && e.key === 'Enter') addFeature();
+            if (e.key === 'Escape') closeLightbox();
+        });
+
+        // ─── Tab switching ────────────────────────────────────────────────────────────
+        function switchTab(t) {
+            activeTab = t;
+            document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.dataset.tab === t));
+            document.getElementById('viewDash').style.display = t === 'dash' ? 'block' : 'none';
+            document.getElementById('viewTable').style.display = t === 'table' ? 'block' : 'none';
+            document.getElementById('viewTests').style.display = t === 'tests' ? 'block' : 'none';
+            document.getElementById('viewCases').style.display = t === 'cases' ? 'block' : 'none';
+            const ab = document.getElementById('btnAdd');
+            ab.style.display = (t === 'table' && !locked) ? '' : 'none';
+            document.getElementById('tcAddBar').style.display = (t === 'cases' && !locked) ? 'flex' : 'none';
+            if (t === 'dash') renderDashboard();
+            if (t === 'tests') { renderTestSummary(); renderFeatureTags(); renderCoverageCards(); }
+            if (t === 'cases') renderTestCases();
+        }
+
+        // ─── Bug table ────────────────────────────────────────────────────────────────
+        function renderBugTable() {
+            const tb = document.getElementById('tbody');
+            tb.innerHTML = bugs.map((row, r) => {
+                const tds = BCOLS.map((col, c) => {
+                    if (col.k === '_media') return renderMediaCell(r);
+                    const v = row[col.k] || '';
+                    const isEd = !locked && editingBug && editingBug.r === r && editingBug.c === c;
+                    let inner = '';
+                    if (isEd) {
+                        inner = col.opts
+                            ? `<select class="edit bug-sel" data-r="${r}" data-k="${col.k}">` + col.opts.map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('') + '</select>'
+                            : `<textarea class="edit bug-ta" data-r="${r}" data-k="${col.k}">${v}</textarea>`;
+                    } else {
+                        if (col.k === 'type') inner = v ? `<span class="badge ${TYPE_CSS[v] || ''}">${v}</span>` : '';
+                        else if (col.k === 'source') inner = v ? `<span class="badge ${SRC_CSS[v] || ''}">${v}</span>` : '';
+                        else if (col.k === 'severity') inner = v ? `<span class="badge sev-${v}">${v}</span>` : '';
+                        else if (col.k === 'priority') inner = v ? `<span class="badge pri-${v}">${v}</span>` : '';
+                        else if (col.k === 'status') inner = v ? `<span class="badge sta-${v.replace(/[\s'\/]/g, '')}">${v}</span>` : '';
+                        else inner = `<div class="cell-inner">${v.replace(/</g, '&lt;')}</div>`;
+                    }
+                    const cls = isEd ? 'editing bug-cell' : 'bug-cell';
+                    return `<td class="${cls}" data-r="${r}" data-c="${c}" style="min-width:${col.w}px;max-width:${col.w}px">${inner}</td>`;
+                }).join('');
+                const del = !locked ? `<span class="bug-del" data-idx="${r}" style="cursor:pointer;color:#ef4444;font-size:13px">✕</span>` : '';
+                return `<tr><td class="num-cell" style="min-width:44px"><div style="display:flex;align-items:center;justify-content:center;gap:2px">${r + 1}${del}</div></td>${tds}</tr>`;
+            }).join('');
+            const total = bugs.length, crit = bugs.filter(b => b.severity === 'Critical').length,
+                open = bugs.filter(b => ['New', 'In Progress'].includes(b.status)).length,
+                fixed = bugs.filter(b => b.status === 'Fixed').length;
+            document.getElementById('stats').innerHTML = [['Total', total, '#e0e7ff'], ['Critical', crit, '#fee2e2'], ['Open', open, '#fef9c3'], ['Fixed', fixed, '#d1fae5']]
+                .map(([l, v, bg]) => `<div class="stat" style="background:${bg}">${l}: ${v}</div>`).join('');
+            document.getElementById('footer').textContent = `${total} bug${total !== 1 ? 's' : ''} logged`;
+            if (editingBug) { const el = tb.querySelector('textarea.edit,select.edit'); if (el) { el.focus(); if (el.tagName === 'TEXTAREA') { const l = el.value.length; el.setSelectionRange(l, l); } } }
+        }
+
+        function addBug() {
+            if (locked) return;
+            const n = bugs.length + 1;
+            bugs.push({ bugId: `BUG-${String(n).padStart(3, '0')}`, title: '', type: 'Functional', source: 'New Feature', desc: '', steps: '', expected: '', actual: '', severity: 'Medium', priority: 'P3', status: 'New', ios: '', device: '', appVer: '', reporter: '', assigned: '', dateRep: new Date().toISOString().slice(0, 10), dateFix: '', mMode: 'image', mUrl: '', notes: '' });
+            editingBug = { r: bugs.length - 1, c: 1 }; renderBugTable(); persist();
+            setTimeout(() => document.getElementById('tbody').lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+        }
+
+        // ─── Test Cases ───────────────────────────────────────────────────────────────
+        function renderTestCases() {
+            const tb = document.getElementById('tcBody');
+            tb.innerHTML = testCases.map((tc, r) => {
+                const del = !locked ? `<span class="tc-del" data-idx="${r}" style="cursor:pointer;color:#ef4444;font-size:13px">✕</span>` : '';
+                const mkCell = (c, k, w, content) => {
+                    const isEd = !locked && editingTC && editingTC.r === r && editingTC.c === c;
+                    if (isEd) return `<td class="editing" style="min-width:${w}px;max-width:${w}px"><textarea class="edit tc-ta" data-r="${r}" data-k="${k}">${tc[k] || ''}</textarea></td>`;
+                    return `<td class="tc-cell" data-r="${r}" data-c="${c}" style="min-width:${w}px;max-width:${w}px;cursor:pointer">${content}</td>`;
+                };
+                const staBg = { Passed: '#d1fae5', Failed: '#fee2e2', Blocked: '#fef3c7', Untested: '#f1f5f9' }[tc.status] || '#f1f5f9';
+                return `<tr>
+            <td class="num-cell" style="min-width:44px"><div style="display:flex;align-items:center;justify-content:center;gap:2px">${r + 1}${del}</div></td>
+            ${mkCell(0, 'tcId', 65, tc.tcId || '')}
+            ${mkCell(1, 'title', 220, `<div class="cell-inner">${(tc.title || '').replace(/</g, '&lt;')}</div>`)}
+            <td style="min-width:130px"><select class="tc-sel tc-feat-sel" data-r="${r}" style="background:#f1f5f9;width:100%" ${locked ? 'disabled' : ''}>${FEATURES.map(f => `<option${f === tc.feature ? ' selected' : ''}>${f}</option>`).join('')}</select></td>
+            <td style="min-width:115px"><select class="tc-sel tc-sta-sel" data-r="${r}" style="background:${staBg};width:100%" ${locked ? 'disabled' : ''}>${TC_STA_OPTS.map(o => `<option${o === tc.status ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
+            <td class="tc-cell" data-r="${r}" data-c="4" style="min-width:100px;cursor:pointer">${tc.severity ? `<span class="badge sev-${tc.severity}">${tc.severity}</span>` : ''}</td>
+            ${mkCell(5, 'notes', 200, `<div class="cell-inner">${(tc.notes || '').replace(/</g, '&lt;')}</div>`)}
+        </tr>`;
+            }).join('');
+            document.getElementById('tcFooter').textContent = `${testCases.length} test case${testCases.length !== 1 ? 's' : ''} · ${testCases.filter(t => t.status === 'Passed').length} passed · ${testCases.filter(t => t.status === 'Failed').length} failed · ${testCases.filter(t => t.status === 'Blocked').length} blocked`;
+            // severity click-to-edit
+            document.querySelectorAll('#tcBody .tc-cell[data-c="4"]').forEach(cell => {
+                cell.addEventListener('click', function () {
+                    if (locked) return;
+                    const ri = parseInt(this.dataset.r);
+                    const sel = document.createElement('select');
+                    sel.className = 'edit tc-sev-sel'; sel.dataset.r = ri;
+                    SEV_OPTS.forEach(o => { const op = document.createElement('option'); op.textContent = o; if (o === testCases[ri].severity) op.selected = true; sel.appendChild(op); });
+                    this.innerHTML = ''; this.appendChild(sel); sel.focus();
+                });
+            });
+            if (editingTC) { const el = tb.querySelector('textarea.edit'); if (el) el.focus(); }
+        }
+
+        function addTestCase() {
+            if (locked) return;
+            const n = testCases.length + 1;
+            testCases.push({ tcId: `TC-${String(n).padStart(3, '0')}`, title: '', feature: FEATURES[0] || 'Other', status: 'Untested', severity: 'Medium', notes: '' });
+            editingTC = { r: testCases.length - 1, c: 1 }; renderTestCases(); persist();
+            setTimeout(() => document.getElementById('tcBody').lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+        }
+
+        // ─── Feature manager ──────────────────────────────────────────────────────────
+        function renderFeatureTags() {
+            const c = document.getElementById('featTags'); if (!c) return;
+            c.innerHTML = FEATURES.map((f, i) => {
+                if (editingFeatIdx === i) return `<div class="feat-tag active-edit"><input class="feat-edit-inp" data-idx="${i}" value="${f}" style="border:none;background:transparent;outline:none;font-size:13px;font-weight:600;font-family:inherit;color:#1e293b;width:90px"><span class="feat-tag-del" data-idx="${i}">✕</span></div>`;
+                return `<div class="feat-tag"><span class="feat-tag-name" data-idx="${i}">${f}</span><span class="feat-tag-del" data-idx="${i}">✕</span></div>`;
+            }).join('');
+            if (editingFeatIdx !== null) { const inp = c.querySelector(`.feat-edit-inp[data-idx="${editingFeatIdx}"]`); if (inp) { inp.focus(); inp.select(); } }
+        }
+        function startFeatEdit(i) { editingFeatIdx = i; renderFeatureTags(); }
+        function saveFeatEdit(i) {
+            const inp = document.querySelector(`.feat-edit-inp[data-idx="${i}"]`);
+            const name = inp ? inp.value.trim() : '';
+            if (name && name !== FEATURES[i]) { const old = FEATURES[i]; FEATURES[i] = name; testCases.forEach(t => { if (t.feature === old) t.feature = name; }); }
+            editingFeatIdx = null; renderFeatureTags(); renderCoverageCards(); persist();
+        }
+        function addFeature() {
+            const inp = document.getElementById('featAddInput'), name = inp.value.trim();
+            if (!name || FEATURES.includes(name)) return;
+            FEATURES.push(name); inp.value = ''; renderFeatureTags(); renderCoverageCards(); renderTestCases(); persist();
+        }
+        function removeFeature(i) {
+            const name = FEATURES[i]; FEATURES.splice(i, 1);
+            testCases.forEach(t => { if (t.feature === name) t.feature = FEATURES[0] || 'Other'; });
+            if (editingFeatIdx === i) editingFeatIdx = null;
+            renderFeatureTags(); renderCoverageCards(); renderTestCases(); persist();
+        }
+        function renderCoverageCards() {
+            const el = document.getElementById('coverageGrid'); if (!el) return;
+            const used = [...new Set(testCases.map(t => t.feature).filter(Boolean))].sort();
+            el.innerHTML = used.map(f => {
+                const fc = testCases.filter(t => t.feature === f);
+                const fp = fc.filter(t => t.status === 'Passed').length, ff = fc.filter(t => t.status === 'Failed').length, fb = fc.filter(t => t.status === 'Blocked').length;
+                const pct = fc.length ? Math.round(fp / fc.length * 100) : 0;
+                const cls = ff > 0 ? 'danger' : fb > 0 ? 'warn' : 'ok', col = ff > 0 ? '#ef4444' : fb > 0 ? '#f59e0b' : '#10b981';
+                return `<div class="cov-card ${cls}"><div class="cov-card-title">${f}</div><div class="cov-bar-wrap"><div style="height:6px;border-radius:99px;width:${pct}%;background:${col};transition:.4s"></div></div><div class="cov-meta"><span>${fc.length} test${fc.length !== 1 ? 's' : ''}</span><span style="font-weight:700;color:${col}">${pct}% pass</span></div>${ff > 0 ? `<div style="font-size:11px;color:#ef4444;margin-top:3px">⚠ ${ff} failing</div>` : ''}${fb > 0 && ff === 0 ? `<div style="font-size:11px;color:#d97706;margin-top:3px">⏸ ${fb} blocked</div>` : ''}</div>`;
+            }).join('') || `<p style="color:#94a3b8;font-size:13px">No feature data.</p>`;
+        }
+
+        // ─── Delete / Reset ───────────────────────────────────────────────────────────
+        function askDel(i, t) { deleteTarget = i; deleteType = t; document.getElementById('modal').classList.add('open'); }
+        function closeDelModal() { document.getElementById('modal').classList.remove('open'); deleteTarget = null; deleteType = null; }
+        function confirmDelete() {
+            if (deleteType === 'bug') bugs.splice(deleteTarget, 1);
+            if (deleteType === 'tc') testCases.splice(deleteTarget, 1);
+            closeDelModal();
+            if (deleteType === 'bug') renderBugTable(); else renderTestCases();
+            persist();
+        }
+        function doReset() {
+            bugs = DEF_BUGS.map(b => ({ ...b })); testCases = DEF_TCS.map(t => ({ ...t })); FEATURES = [...DEF_FEATS];
+            document.getElementById('soProject').value = 'MyApp iOS v2.3.1';
+            document.getElementById('soDate').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('soRun').value = 'Sprint 12 – Regression';
+            document.getElementById('resetModal').classList.remove('open');
+            editingBug = null; editingTC = null;
+            renderBugTable(); renderTestCases();
+            if (activeTab === 'dash') renderDashboard();
+            if (activeTab === 'tests') { renderTestSummary(); renderFeatureTags(); renderCoverageCards(); }
+            persist();
+        }
+
+        // ─── Lock ─────────────────────────────────────────────────────────────────────
+        function toggleLock() {
+            locked = !locked; editingBug = null; editingTC = null;
+            const btn = document.getElementById('btnLock'), banner = document.getElementById('lockBanner'), wrap = document.getElementById('tableWrap');
+            if (locked) { btn.textContent = '🔓 Unlock'; btn.classList.add('locked'); banner.classList.add('show'); wrap.classList.add('locked-overlay'); document.getElementById('btnAdd').style.display = 'none'; document.getElementById('tcAddBar').style.display = 'none'; }
+            else { btn.textContent = '🔒 Lock'; btn.classList.remove('locked'); banner.classList.remove('show'); wrap.classList.remove('locked-overlay'); if (activeTab === 'table') document.getElementById('btnAdd').style.display = ''; if (activeTab === 'cases') document.getElementById('tcAddBar').style.display = 'flex'; }
+            renderBugTable(); if (activeTab === 'cases') renderTestCases();
+        }
+
+        // ─── Health / GoNoGo ──────────────────────────────────────────────────────────
+        function calcHealth() {
+            const open = bugs.filter(b => ['New', 'In Progress'].includes(b.status));
+            const crit = open.filter(b => b.severity === 'Critical').length, high = open.filter(b => b.severity === 'High').length;
+            const fixRate = bugs.filter(b => b.status === 'Fixed' || b.status === 'Closed').length / (bugs.length || 1);
+            let score = Math.max(0, Math.min(100, Math.round(100 - crit * 20 - high * 8 - open.filter(b => b.severity === 'Medium').length * 3 + fixRate * 10)));
+            return {
+                score, cls: score >= 75 ? 'green' : score >= 50 ? 'amber' : 'red',
+                title: score >= 75 ? '✅ Release Quality: Good' : score >= 50 ? '⚠️ Release Quality: At Risk' : '🚨 Release Quality: Critical',
+                desc: crit > 0 ? `${crit} critical bug${crit > 1 ? 's are' : ' is'} blocking release.` : high > 0 ? `${high} high-severity issue${high > 1 ? 's require' : 'requires'} attention.` : 'No critical blockers detected.'
+            };
+        }
+        function renderGoNoGo() {
+            const tcPass = testCases.filter(t => t.status === 'Passed').length, tcTotal = testCases.length;
+            const rate = tcTotal ? Math.round(tcPass / tcTotal * 100) : 0;
+            const critOpen = bugs.filter(b => b.severity === 'Critical' && ['New', 'In Progress'].includes(b.status));
+            const isGo = critOpen.length === 0 && rate >= 85;
+            document.getElementById('goNoBanner').className = 'gonogo-banner ' + (isGo ? 'go' : 'nogo');
+            document.getElementById('goNoIcon').textContent = isGo ? '✅' : '🚫';
+            document.getElementById('goNoTitle').textContent = isGo ? 'GO — Ready for Release' : 'NO-GO — Release Blocked';
+            const regOpen = bugs.filter(b => b.source === 'Regression' && ['New', 'In Progress'].includes(b.status));
+            document.getElementById('goNoDesc').textContent = isGo
+                ? `Pass rate ${rate}% · No critical blockers${regOpen.length === 0 ? ' · No regressions' : ''}`
+                : `Blocked — ${critOpen.length ? critOpen.length + ' critical blocker(s)' : ''}${rate < 85 ? (critOpen.length ? '; ' : '') + 'pass rate ' + rate + '% < 85%' : ''}.`;
+        }
+
+        // ─── Dashboard ────────────────────────────────────────────────────────────────
+        function dc(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+        function renderDashboard() {
+            renderGoNoGo();
+            const h = calcHealth();
+            document.getElementById('healthBanner').className = 'health-banner ' + h.cls;
+            document.getElementById('healthTitle').textContent = h.title;
+            document.getElementById('healthDesc').textContent = h.desc;
+            document.getElementById('healthScore').textContent = h.score;
+            const total = bugs.length, crit = bugs.filter(b => b.severity === 'Critical').length,
+                open = bugs.filter(b => ['New', 'In Progress'].includes(b.status)).length,
+                fixed = bugs.filter(b => b.status === 'Fixed' || b.status === 'Closed').length;
+            const resolved = bugs.filter(b => b.dateRep && b.dateFix);
+            const avgRes = resolved.length ? Math.round(resolved.reduce((s, b) => s + (new Date(b.dateFix) - new Date(b.dateRep)) / 864e5, 0) / resolved.length) : null;
+            const tcTotal = testCases.length, tcPass = testCases.filter(t => t.status === 'Passed').length;
+            document.getElementById('kpiGrid').innerHTML = [
+                ['blue', '🐛', 'Total Bugs', total, 'All logged issues'],
+                ['red', '🔴', 'Critical', crit, 'Blocking release'],
+                ['amber', '⏳', 'Open Issues', open, 'Unresolved'],
+                ['green', '✅', 'Resolved', fixed, Math.round(fixed / (total || 1) * 100) + '% fix rate'],
+                ['purple', '⏱', 'Avg Fix Time', avgRes !== null ? avgRes + 'd' : 'N/A', 'Days to resolve'],
+                ['green', '🧪', 'Test Pass Rate', tcTotal ? Math.round(tcPass / tcTotal * 100) + '%' : 'N/A', `${tcPass}/${tcTotal} cases`],
+            ].map(([cls, ico, lbl, val, sub]) => `<div class="kpi ${cls}" data-icon="${ico}"><div class="kpi-val">${val}</div><div class="kpi-label">${lbl}</div><div class="kpi-sub">${sub}</div></div>`).join('');
+            const SEV = ['Critical', 'High', 'Medium', 'Low'], STA = ["New", "In Progress", "Fixed", "Closed", "Won't Fix"];
+            const openRows = bugs.filter(b => ['New', 'In Progress'].includes(b.status));
+            dc('sev'); charts.sev = new Chart(document.getElementById('cSev'), { type: 'doughnut', data: { labels: SEV, datasets: [{ data: SEV.map(s => openRows.filter(b => b.severity === s).length), backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#22c55e'], borderWidth: 2, borderColor: '#fff' }] }, options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }, cutout: '62%' } });
+            dc('cType'); charts.cType = new Chart(document.getElementById('cType'), { type: 'doughnut', data: { labels: BUG_TYPES, datasets: [{ data: BUG_TYPES.map(t => bugs.filter(b => b.type === t).length), backgroundColor: BUG_TYPES.map(t => TYPE_COLORS[t]), borderWidth: 2, borderColor: '#fff' }] }, options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }, cutout: '62%' } });
+            dc('sta'); charts.sta = new Chart(document.getElementById('cSta'), { type: 'bar', data: { labels: STA, datasets: [{ data: STA.map(s => bugs.filter(b => b.status === s).length), backgroundColor: ['#818cf8', '#fbbf24', '#34d399', '#94a3b8', '#f87171'], borderRadius: 6, borderSkipped: false }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } } });
+            dc('cRes'); charts.cRes = new Chart(document.getElementById('cRes'), { type: 'bar', data: { labels: ['Fixed/Closed', 'Open', "Won't Fix"], datasets: [{ data: [fixed, open, bugs.filter(b => b.status === "Won't Fix").length], backgroundColor: ['#10b981', '#f59e0b', '#94a3b8'], borderRadius: 8, borderSkipped: false }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } } });
+            const dc2 = {}; bugs.filter(b => b.dateRep).forEach(b => dc2[b.dateRep] = (dc2[b.dateRep] || 0) + 1);
+            const tl = Object.keys(dc2).sort();
+            dc('time'); charts.time = new Chart(document.getElementById('cTime'), { type: 'line', data: { labels: tl, datasets: [{ label: 'Bugs Reported', data: tl.map(d => dc2[d]), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,.08)', fill: true, tension: .4, pointRadius: 5, pointBackgroundColor: '#2563eb', pointBorderColor: '#fff', pointBorderWidth: 2 }] }, options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } } });
+            const riskRows = bugs.filter(b => ['Critical', 'High'].includes(b.severity) && ['New', 'In Progress'].includes(b.status));
+            document.getElementById('riskTableBody').innerHTML = riskRows.length
+                ? riskRows.map(b => `<tr><td><strong>${b.bugId}</strong></td><td>${b.title}</td><td>${b.type ? `<span class="badge ${TYPE_CSS[b.type] || ''}">${b.type}</span>` : ''}</td><td>${b.source ? `<span class="badge ${SRC_CSS[b.source] || ''}">${b.source}</span>` : ''}</td><td><span class="badge sev-${b.severity}">${b.severity}</span></td><td><span class="badge sta-${b.status.replace(/[\s'\/]/g, '')}">${b.status}</span></td><td><span style="color:${b.severity === 'Critical' ? '#dc2626' : '#d97706'};font-weight:700">${b.severity === 'Critical' ? '🔴 Release Blocker' : '🟡 High Risk'}</span></td></tr>`).join('')
+                : `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:20px">✅ No critical or high-risk open bugs</td></tr>`;
+        }
+
+        // ─── Test Summary ─────────────────────────────────────────────────────────────
+        function renderTestSummary() {
+            const tot = testCases.length, pass = testCases.filter(t => t.status === 'Passed').length,
+                fail = testCases.filter(t => t.status === 'Failed').length,
+                block = testCases.filter(t => t.status === 'Blocked').length,
+                unt = testCases.filter(t => t.status === 'Untested').length,
+                pct = tot ? Math.round(pass / tot * 100) : 0;
+            document.getElementById('testKpis').innerHTML = [['total', '📋', 'Total', tot], ['pass', '✅', 'Passed', pass], ['fail', '❌', 'Failed', fail], ['block', '⚠️', 'Blocked', block], ['unt', '⬜', 'Untested', unt]].map(([cls, ico, lbl, v]) => `<div class="test-kpi ${cls}"><div class="tv">${ico} ${v}</div><div class="tl">${lbl}</div></div>`).join('');
+            document.getElementById('passBar').style.width = pct + '%';
+            document.getElementById('passLabel').textContent = `${pct}% Pass Rate — ${pass} of ${tot} test cases passed`;
+            if (testChart) { testChart.destroy(); testChart = null; }
+            testChart = new Chart(document.getElementById('cTest'), { type: 'doughnut', data: { labels: ['Passed', 'Failed', 'Blocked', 'Untested'], datasets: [{ data: [pass, fail, block, unt], backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#94a3b8'], borderWidth: 2, borderColor: '#fff' }] }, options: { plugins: { legend: { position: 'bottom' } }, cutout: '55%' } });
+            if (testSevChart) { testSevChart.destroy(); testSevChart = null; }
+            const SEV = ['Critical', 'High', 'Medium', 'Low'];
+            testSevChart = new Chart(document.getElementById('cTestSev'), { type: 'bar', data: { labels: SEV, datasets: [{ label: 'Passed', data: SEV.map(s => testCases.filter(t => t.severity === s && t.status === 'Passed').length), backgroundColor: '#10b981', borderRadius: 4, borderSkipped: false }, { label: 'Failed', data: SEV.map(s => testCases.filter(t => t.severity === s && t.status === 'Failed').length), backgroundColor: '#ef4444', borderRadius: 4, borderSkipped: false }, { label: 'Blocked', data: SEV.map(s => testCases.filter(t => t.severity === s && t.status === 'Blocked').length), backgroundColor: '#f59e0b', borderRadius: 4, borderSkipped: false }, { label: 'Untested', data: SEV.map(s => testCases.filter(t => t.severity === s && t.status === 'Untested').length), backgroundColor: '#94a3b8', borderRadius: 4, borderSkipped: false }] }, options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } } } } });
+            const sw = { Critical: 100, High: 60, Medium: 30, Low: 10 };
+            const riskRows = bugs.filter(b => ['New', 'In Progress'].includes(b.status));
+            document.getElementById('testRiskBody').innerHTML = riskRows.length
+                ? riskRows.map(b => { const w = sw[b.severity] || 0; return `<tr><td><strong>${b.bugId}</strong></td><td>${b.title}</td><td>${b.type ? `<span class="badge ${TYPE_CSS[b.type] || ''}">${b.type}</span>` : ''}</td><td><span class="badge sev-${b.severity}">${b.severity}</span></td><td><span class="badge sta-${b.status.replace(/[\s'\/]/g, '')}">${b.status}</span></td><td style="font-weight:700;color:${w >= 60 ? '#dc2626' : w >= 30 ? '#d97706' : '#16a34a'}">${w >= 60 ? 'High' : w >= 30 ? 'Medium' : 'Low'}</td><td><div class="risk-bar-wrap"><div class="risk-bar" style="width:${w}%;background:${w >= 60 ? '#ef4444' : w >= 30 ? '#f59e0b' : '#22c55e'}"></div></div></td></tr>`; }).join('')
+                : `<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:16px">✅ No open bugs</td></tr>`;
+        }
+
+        // ─── CSV ──────────────────────────────────────────────────────────────────────
+        function exportCSV() {
+            const cols = BCOLS.filter(c => c.k !== '_media');
+            const hdr = ['#', ...cols.map(c => c.k), 'media_url', 'media_mode'].map(h => `"${h}"`).join(',');
+            const body = bugs.map((b, i) => [i + 1, ...cols.map(c => `"${(b[c.k] || '').replace(/"/g, '""')}"`),
+            `"${b.mUrl && !b.mUrl.startsWith('data:') ? b.mUrl : b.mUrl ? '[uploaded_image]' : ''}"`, `"${b.mMode || 'image'}"`].join(',')).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([hdr + '\n' + body], { type: 'text/csv' })); a.download = 'iOS_Bug_Report.csv'; a.click();
+        }
+        function printPDF() {
+            const p = document.getElementById('soProject').value || '—', d = document.getElementById('soDate').value || '—', r = document.getElementById('soRun').value || '—';
+            document.getElementById('signoffPrint').innerHTML = `<span><strong>Prepared by:</strong> Salah Elsayed</span><span><strong>Project:</strong> ${p}</span><span><strong>Report Date:</strong> ${d}</span><span><strong>Test Run:</strong> ${r}</span>`;
+            renderDashboard(); renderTestSummary(); renderFeatureTags(); renderCoverageCards();
+            document.getElementById('viewDash').style.display = 'block';
+            document.getElementById('viewTests').style.display = 'block';
+            document.getElementById('viewTable').style.display = 'none';
+            document.getElementById('viewCases').style.display = 'none';
+            if (!document.getElementById('printBreak')) { const br = document.createElement('div'); br.id = 'printBreak'; br.className = 'print-page-break'; document.getElementById('viewTests').prepend(br); }
+            setTimeout(() => { window.print(); setTimeout(() => switchTab(activeTab), 600); }, 400);
+        }
+
+        // ─── Boot ─────────────────────────────────────────────────────────────────────
+        switchTab('dash');
+        renderBugTable();
+    </script>
+</body>
+
+</html>
